@@ -428,9 +428,10 @@ function bootstrap() {
       return;
     }
 
-    // Play cozy Car Ride transition with Luna driving whenever traveling to/from Town!
+    // Play cozy Car Ride transition (snappier in fast Cycle mode!)
     if (needsCarTrip(activeSceneId, desiredId)) {
-      carTrip = { targetId: desiredId, season, remaining: 4.0 };
+      const rideDur = timeSystem.mode === 'cycle' ? 1.6 : 4.0;
+      carTrip = { targetId: desiredId, season, remaining: rideDur };
       if (!sceneInstances.has('car-ride')) {
         sceneInstances.set('car-ride', registry.createScene('car-ride', sceneCtx));
       }
@@ -514,7 +515,8 @@ function bootstrap() {
   bus.on('energy:goToBed', () => {
     if (activeSceneId !== 'bedroom' && activeSceneId !== 'car-ride') {
       if (needsCarTrip(activeSceneId, 'bedroom')) {
-        carTrip = { targetId: 'bedroom', season: seasonSystem.getCurrent(), remaining: 4.0 };
+        const rideDur = timeSystem.mode === 'cycle' ? 1.6 : 4.0;
+        carTrip = { targetId: 'bedroom', season: seasonSystem.getCurrent(), remaining: rideDur };
         if (!sceneInstances.has('car-ride')) {
           sceneInstances.set('car-ride', registry.createScene('car-ride', sceneCtx));
         }
@@ -675,25 +677,6 @@ function bootstrap() {
     if (!carTrip) {
       brain.update(dt);
       pandas.forEach((p) => p.update(dt, elapsed));
-
-      // Hard non-overlap guarantee: Stella & Luna can NEVER merge or get stuck inside each other!
-      if (activeSceneId !== 'car-ride' && activeScene) {
-        const minSep = 0.96;
-        const dy = Math.abs(luna.y - stella.y);
-        if (dy < 0.72) {
-          const dx = luna.x - stella.x;
-          const absDx = Math.abs(dx);
-          if (absDx < minSep) {
-            const dir = dx >= 0 ? 1 : -1;
-            const overlap = (minSep - absDx) * 0.5;
-            const b = activeScene.bounds || { minX: -4.6, maxX: 4.6 };
-            stella.x = Math.max(b.minX, Math.min(b.maxX, stella.x - dir * overlap));
-            luna.x = Math.max(b.minX, Math.min(b.maxX, luna.x + dir * overlap));
-            stella.group.position.x = stella.x;
-            luna.group.position.x = luna.x;
-          }
-        }
-      }
     }
     effects.update(dt, elapsed);
     hud.update(snap);

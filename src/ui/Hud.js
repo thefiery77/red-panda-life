@@ -110,6 +110,7 @@ export class Hud {
                 .map((mName, idx) => `<option value="${idx + 1}" ${idx + 1 === snap.month ? 'selected' : ''}>${mName}</option>`)
                 .join('')}
             </select>
+            <button class="sketch-pill" id="btn-today" title="Torna alla data e ora di oggi">Oggi</button>
           </div>
           <input type="range" id="time-slider" min="0" max="24" step="0.1" value="${snap.hour.toFixed(1)}" />
         </div>
@@ -176,6 +177,25 @@ export class Hud {
     if (dateDay) dateDay.addEventListener('change', applyCustomDate);
     if (dateMonth) dateMonth.addEventListener('change', applyCustomDate);
 
+    const todayBtn = this.root.querySelector('#btn-today');
+    if (todayBtn) {
+      todayBtn.addEventListener('click', () => {
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        if (dateDay) dateDay.value = String(d);
+        if (dateMonth) dateMonth.value = String(m);
+        this.seasonSystem.manualOverride = false;
+        this.timeSystem.setDate(m, d);
+        this.timeSystem.setMode('realtime');
+        this._syncTimeModeButtons('realtime');
+        if (timeCustom) timeCustom.value = this.timeSystem.getFormattedTime();
+        if (timeSlider) timeSlider.value = this.timeSystem.hour.toFixed(1);
+        this.audio.playClickSoft();
+        this.showToast('Tornati a oggi! 📅');
+      });
+    }
+
     menuBtn.addEventListener('click', () => {
       this._panelOpen = !this._panelOpen;
       drawer.classList.toggle('hidden', !this._panelOpen);
@@ -219,7 +239,16 @@ export class Hud {
 
     this.root.querySelectorAll('[data-time-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.timeMode === 'realtime') {
+          this.seasonSystem.manualOverride = false;
+        }
         this.timeSystem.setMode(btn.dataset.timeMode);
+        if (btn.dataset.timeMode === 'realtime') {
+          if (dateDay) dateDay.value = String(this.timeSystem.day);
+          if (dateMonth) dateMonth.value = String(this.timeSystem.month);
+          if (timeCustom) timeCustom.value = this.timeSystem.getFormattedTime();
+          if (timeSlider) timeSlider.value = this.timeSystem.hour.toFixed(1);
+        }
         this._syncTimeModeButtons(btn.dataset.timeMode);
         this.audio.playClickSoft();
       });
@@ -260,6 +289,11 @@ export class Hud {
       this.root.querySelectorAll('[data-tool]').forEach((b) => {
         b.classList.toggle('active', b.dataset.tool === toolId);
       });
+    });
+
+    this.bus.on('date:changed', ({ month, day }) => {
+      if (dateDay && document.activeElement !== dateDay) dateDay.value = String(day);
+      if (dateMonth && document.activeElement !== dateMonth) dateMonth.value = String(month);
     });
 
     this.bus.on('season:changed', (season) => {

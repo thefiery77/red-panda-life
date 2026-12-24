@@ -20,6 +20,9 @@ export class TimeSystem {
     if (mode === 'realtime') {
       const now = new Date();
       this.hour = now.getHours() + now.getMinutes() / 60;
+      this.month = now.getMonth() + 1;
+      this.day = now.getDate();
+      this.bus.emit('date:changed', { month: this.month, day: this.day });
     }
     this.bus.emit('time:modeChanged', { mode, hour: this.hour });
   }
@@ -40,12 +43,29 @@ export class TimeSystem {
     this.bus.emit('date:changed', { month, day });
   }
 
+  _advanceOneDay() {
+    const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    this.day += 1;
+    const maxDay = daysInMonth[(this.month - 1) % 12] || 30;
+    if (this.day > maxDay) {
+      this.day = 1;
+      this.month = (this.month % 12) + 1;
+    }
+    this.bus.emit('date:changed', { month: this.month, day: this.day });
+  }
+
   update(dt) {
     if (this.mode === 'realtime') {
       const now = new Date();
       this.hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
     } else if (this.mode === 'cycle') {
-      this.hour = (this.hour + dt * this.cycleSpeedHoursPerSec) % 24;
+      const nextHour = this.hour + dt * this.cycleSpeedHoursPerSec;
+      if (nextHour >= 24) {
+        this.hour = nextHour % 24;
+        this._advanceOneDay();
+      } else {
+        this.hour = nextHour;
+      }
     }
 
     const phase = this.getPhase();

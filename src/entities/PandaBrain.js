@@ -751,19 +751,6 @@ export class PandaBrain {
       if (stellaP.needs.comfort > 82) lunaP.needs.comfort = Math.min(100, lunaP.needs.comfort + dt * 0.18);
     }
 
-    // Subtle soft body spacing so Stella & Luna never awkwardly overlap on the exact same pixel
-    if (stellaP && lunaP && !this.chaseState && this.scene.id !== 'car-ride') {
-      const dx = lunaP.x - stellaP.x;
-      const dy = lunaP.y - stellaP.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 0.01 && dist < 0.56) {
-        const push = (0.56 - dist) * 0.55 * dt;
-        const nx = dx / dist;
-        stellaP.x -= nx * push;
-        lunaP.x += nx * push;
-      }
-    }
-
     // Multi-step chained personal wishes (e.g., orchard apples -> kitchen pie!)
     if (this.goalChain) {
       this.goalChain.timer -= dt;
@@ -788,7 +775,7 @@ export class PandaBrain {
       }
     }
 
-    // Slowly cycle couple dynamic (Sintonizzati / Dispettosi / Calmi)
+    // Multi-step chained personal wishes (e.g., orchard apples -> kitchen pie!)
     this.relationshipTimer -= dt;
     if (this.relationshipTimer <= 0) {
       this._shiftRelationshipState();

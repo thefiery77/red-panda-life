@@ -103,10 +103,11 @@ export class GameEngine {
     const h = Math.max(1, window.innerHeight);
     this.renderer.setSize(w, h, false);
     const aspect = w / h;
-    // Extra breathing room on short phone landscape screens so slim top/bottom HUD never clips the room
+    // Zoom in cleanly on mobile so the room fills edge-to-edge with minimal wasted cream margin!
     const isShortLandscape = h <= 520 && aspect > 1.3;
-    const baseH = isShortLandscape ? 11.4 : this.worldHeightBase;
-    const minW = isShortLandscape ? 16.4 : this.minWorldWidth;
+    const isPortrait = aspect < 1.0;
+    const baseH = isShortLandscape ? 8.85 : this.worldHeightBase;
+    const minW = isPortrait ? 14.35 : isShortLandscape ? 14.6 : this.minWorldWidth;
     this.worldHeight = Math.max(baseH, minW / aspect);
     this.worldWidth = this.worldHeight * aspect;
     this.camera.left = -this.worldWidth / 2;

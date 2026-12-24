@@ -451,16 +451,27 @@ body,
   .hud-top-left {
     top: max(10px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
-    max-width: calc(100vw - 112px);
+    right: calc(max(10px, env(safe-area-inset-right)) + 84px);
+    max-width: none;
   }
 
   .status-chip {
     padding: 5px 10px;
-    gap: 7px;
+    gap: 6px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .status-text {
+    min-width: 0;
+    flex: 1;
   }
 
   .season-title {
     font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .activity-label {
@@ -468,13 +479,13 @@ body,
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 145px;
   }
 
   .clock-badge {
     font-size: 12px;
     padding: 1px 6px;
     margin-left: 2px;
+    flex-shrink: 0;
   }
 
   .hud-top-right {
@@ -534,12 +545,25 @@ body,
   .hud-top-left {
     top: max(6px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
+    max-width: calc(100vw - 104px);
   }
 
   .status-chip {
     padding: 3px 10px;
     gap: 6px;
     border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .status-text {
+    min-width: 0;
+  }
+
+  .activity-label {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .season-icon {

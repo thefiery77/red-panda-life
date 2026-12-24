@@ -20,10 +20,13 @@ body,
 #app {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: #f5ebd8;
   font-family: 'Patrick Hand', 'Caveat', cursive, sans-serif;
   color: var(--ink);
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 #scene-canvas {
@@ -441,4 +444,171 @@ body,
 .tool-btn.active {
   background: var(--accent-soft);
   border-color: var(--ink);
+}
+
+/* Mobile portrait optimization */
+@media (max-width: 600px) {
+  .hud-top-left {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    max-width: calc(100vw - 112px);
+  }
+
+  .status-chip {
+    padding: 5px 10px;
+    gap: 7px;
+  }
+
+  .season-title {
+    font-size: 16px;
+  }
+
+  .activity-label {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 145px;
+  }
+
+  .clock-badge {
+    font-size: 12px;
+    padding: 1px 6px;
+    margin-left: 2px;
+  }
+
+  .hud-top-right {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .sketch-drawer {
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    width: auto;
+    max-height: calc(100dvh - 135px);
+    padding: 12px;
+  }
+
+  .hud-bottom {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 16px);
+  }
+
+  .sketch-toolbar {
+    padding: 4px 6px;
+    gap: 2px;
+    border-radius: 22px;
+  }
+
+  .tool-btn {
+    min-width: 50px;
+    padding: 4px 6px;
+  }
+
+  .tool-btn span {
+    font-size: 17px;
+  }
+
+  .tool-btn small {
+    font-size: 10px;
+  }
+
+  .hud-toast {
+    bottom: 72px;
+    font-size: 13px;
+    padding: 4px 12px;
+  }
+}
+
+/* Mobile landscape optimization (short screens like phone sideways!) */
+@media (max-height: 520px) {
+  .hud-top-left {
+    top: max(6px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+  }
+
+  .status-chip {
+    padding: 3px 10px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .season-icon {
+    font-size: 15px;
+  }
+
+  .season-title {
+    font-size: 15px;
+  }
+
+  .activity-label {
+    font-size: 11px;
+  }
+
+  .clock-badge {
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+
+  .hud-top-right {
+    top: max(6px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .sketch-drawer {
+    top: calc(max(6px, env(safe-area-inset-top)) + 38px);
+    right: max(10px, env(safe-area-inset-right));
+    width: min(310px, 52vw);
+    max-height: calc(100dvh - 96px);
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .hud-bottom {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .sketch-toolbar {
+    padding: 3px 8px;
+    gap: 4px;
+    border-radius: 20px;
+  }
+
+  .tool-btn {
+    flex-direction: row;
+    gap: 4px;
+    min-width: auto;
+    padding: 3px 8px;
+    border-radius: 14px;
+  }
+
+  .tool-btn span {
+    font-size: 14px;
+  }
+
+  .tool-btn small {
+    font-size: 11px;
+  }
+
+  .hud-toast {
+    bottom: 48px;
+    font-size: 12px;
+    padding: 3px 10px;
+  }
 }

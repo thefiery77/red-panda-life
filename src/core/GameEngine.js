@@ -103,8 +103,11 @@ export class GameEngine {
     const h = Math.max(1, window.innerHeight);
     this.renderer.setSize(w, h, false);
     const aspect = w / h;
-    // Ensure the full scene width (e.g. fireplace + sofa + tree) never clips on narrower windows
-    this.worldHeight = Math.max(this.worldHeightBase, this.minWorldWidth / aspect);
+    // Extra breathing room on short phone landscape screens so slim top/bottom HUD never clips the room
+    const isShortLandscape = h <= 520 && aspect > 1.3;
+    const baseH = isShortLandscape ? 11.4 : this.worldHeightBase;
+    const minW = isShortLandscape ? 16.4 : this.minWorldWidth;
+    this.worldHeight = Math.max(baseH, minW / aspect);
     this.worldWidth = this.worldHeight * aspect;
     this.camera.left = -this.worldWidth / 2;
     this.camera.right = this.worldWidth / 2;

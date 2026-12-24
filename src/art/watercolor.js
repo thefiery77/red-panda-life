@@ -223,6 +223,18 @@ export function drawSketchStar(ctx, cx, cy, outerR, opts = {}) {
 }
 
 /**
+ * Computes a smooth night-sky arc position for the crescent moon between 18:00 and 06:00.
+ */
+export function getMoonArcPos(hour, w, h, yBase = 0.5, arcHeight = 0.3) {
+  const nightHour = hour >= 18 ? hour - 18 : hour + 6;
+  const t = Math.max(0, Math.min(1, nightHour / 12));
+  return {
+    x: w * (0.18 + t * 0.64),
+    y: h * (yBase - Math.sin(t * Math.PI) * arcHeight),
+  };
+}
+
+/**
  * Draws a charming hand-drawn crescent moon like Drawing 23.
  */
 export function drawSketchMoon(ctx, cx, cy, r, opts = {}) {

@@ -7,7 +7,7 @@ export const DEFAULT_ACTIVITIES = [
     id: 'cuddle',
     label: 'Si coccolano sul morbido',
     duration: [9, 14],
-    sceneTypes: ['christmas-house', 'outdoor', 'orchard-garden', 'bedroom', 'kitchen', 'onsen', 'veranda'],
+    sceneTypes: ['christmas-house', 'outdoor', 'orchard-garden', 'bedroom', 'kitchen', 'onsen', 'veranda', 'anniversary'],
     setup({ pandas, scene }) {
       const a = scene.id === 'christmas-house'
         ? scene.getAnchor('sofaLeft')
@@ -34,7 +34,7 @@ export const DEFAULT_ACTIVITIES = [
     id: 'kiss',
     label: 'Si danno un dolce bacino',
     duration: [7, 10],
-    sceneTypes: ['christmas-house', 'outdoor', 'orchard-garden', 'bedroom', 'kitchen', 'onsen', 'veranda'],
+    sceneTypes: ['christmas-house', 'outdoor', 'orchard-garden', 'bedroom', 'kitchen', 'onsen', 'veranda', 'anniversary'],
     setup({ pandas, scene }) {
       const a = scene.id === 'christmas-house'
         ? scene.getAnchor('sofaLeft')

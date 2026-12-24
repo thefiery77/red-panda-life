@@ -153,11 +153,11 @@ export class CarRideScene extends BaseScene {
     ctx.ellipse(cx, 668, 285, 32, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Black two-tone side mirrors (real Captur signature!)
+    // Black two-tone side mirrors
     drawRoundedBox(ctx, cx - 270, cy - 62, 46, 28, 12, { fill: '#1e2126', stroke: PALETTE.ink, lineWidth: 3.0 });
     drawRoundedBox(ctx, cx + 224, cy - 62, 46, 28, 12, { fill: '#1e2126', stroke: PALETTE.ink, lineWidth: 3.0 });
 
-    // Real Renault Captur glossy BLACK roof + A-pillars (two-tone blue/black!)
+    // Glossy BLACK roof + A-pillars (two-tone blue/black!)
     drawRoundedBox(ctx, cx - 224, cy - 200, 448, 192, [58, 58, 12, 12], {
       fill: '#1e2126',
       stroke: PALETTE.ink,
@@ -201,7 +201,7 @@ export class CarRideScene extends BaseScene {
     drawRoundedBox(ctx, cx - 238, cy + 92, 74, 86, 18, { fill: '#232629', stroke: PALETTE.ink, lineWidth: 3.2 });
     drawRoundedBox(ctx, cx + 164, cy + 92, 74, 86, 18, { fill: '#232629', stroke: PALETTE.ink, lineWidth: 3.2 });
 
-    // Iron Blue Renault Captur sculpted front crossover hood & fenders
+    // Iron Blue sculpted front crossover hood & fenders
     drawRoundedBox(ctx, cx - 254, cy - 22, 508, 166, [44, 44, 24, 24], {
       fill: '#1e5a96',
       stroke: PALETTE.ink,
@@ -249,7 +249,7 @@ export class CarRideScene extends BaseScene {
     ctx.stroke();
     ctx.restore();
 
-    // Slim sculpted headlights + unmistakable Renault C-shaped LED DRLs!
+    // Slim sculpted headlights + crisp C-shaped LED DRLs!
     [-1, 1].forEach((side) => {
       const hx = cx + side * 184;
       const hy = cy + 34;

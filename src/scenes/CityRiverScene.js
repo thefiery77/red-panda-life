@@ -6,6 +6,7 @@ import {
   drawSketchMoon,
   drawSketchStar,
   fillWatercolor,
+  getMoonArcPos,
 } from '../art/watercolor.js';
 import { createCanvasPlane, updateCanvasPlane } from '../art/textureFactory.js';
 
@@ -17,7 +18,7 @@ import { createCanvasPlane, updateCanvasPlane } from '../art/textureFactory.js';
  *  - Spontaneous watercolor fireworks! When fireworks burst, Stella & Luna
  *    turn around (`sitBack`) to admire them together!
  */
-export class CapuaRiverScene extends BaseScene {
+export class CityRiverScene extends BaseScene {
   constructor(ctx) {
     super('city', ctx);
     this.lampsOn = true;
@@ -61,19 +62,19 @@ export class CapuaRiverScene extends BaseScene {
     this._skyMesh.position.y = 0.85;
     this.group.add(this._skyMesh);
 
-    // 2. Iconic silhouette of Capua's Twin Towers, stone arched bridge & distant hills (IN FRONT of river surface!)
+    // 2. Iconic silhouette of the City's Twin Towers, stone arched bridge & distant hills (IN FRONT of river surface!)
     const towersMesh = createCanvasPlane(
       1440,
       540,
       14.8,
       5.5,
-      (ctx, w, h) => this._paintCapuaSkyline(ctx, w, h),
+      (ctx, w, h) => this._paintCitySkyline(ctx, w, h),
       { z: -1.6 }
     );
     towersMesh.position.y = 1.25;
     this.group.add(towersMesh);
 
-    // 3. Shimmering Volturno river with warm lamp reflections
+    // 3. Shimmering river with warm lamp reflections
     this._riverMesh = createCanvasPlane(1440, 260, 14.8, 2.7, () => {}, { z: -2.4 });
     this._riverMesh.position.y = -0.68;
     this.group.add(this._riverMesh);
@@ -98,7 +99,7 @@ export class CapuaRiverScene extends BaseScene {
     this.interactables.push(this._lampsMesh);
   }
 
-  _paintCapuaSkyline(ctx, w, h) {
+  _paintCitySkyline(ctx, w, h) {
     // Distant soft rolling hills
     ctx.beginPath();
     ctx.moveTo(0, h - 120);
@@ -115,7 +116,7 @@ export class CapuaRiverScene extends BaseScene {
       edgeBleed: false,
     });
 
-    // Multi-arched Stone Bridge spanning the Volturno river!
+    // Multi-arched Stone Bridge spanning the river!
     const bridgeY = h - 146;
     ctx.save();
     ctx.beginPath();
@@ -144,7 +145,7 @@ export class CapuaRiverScene extends BaseScene {
     ctx.stroke();
     ctx.restore();
 
-    // ICONIC LE DUE TORRI DI CAPUA (twin medieval stone towers with central arch!)
+    // Twin medieval stone towers with central arch!
     const drawTower = (tx, baseW, height, seed) => {
       const topY = bridgeY - height + 12;
       // Main polygonal limestone tower body
@@ -368,7 +369,8 @@ export class CapuaRiverScene extends BaseScene {
     if (nightAlpha > 0.05) {
       ctx.save();
       ctx.globalAlpha = nightAlpha;
-      drawSketchMoon(ctx, w * 0.24, h * 0.22, 34, { angle: -0.45 });
+      const { x: mx, y: my } = getMoonArcPos(timeSnap.hour, w, h, 0.44, 0.24);
+      drawSketchMoon(ctx, mx, my, 34, { angle: -0.45 });
       const tw = 0.88 + Math.sin(elapsed * 2.2) * 0.12;
       drawSketchStar(ctx, w * 0.72, h * 0.24, 18 * tw, { seed: 23 });
       drawSketchStar(ctx, w * 0.52, h * 0.16, 9, { seed: 11, lineWidth: 1.5 });

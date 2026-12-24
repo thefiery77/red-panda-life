@@ -7,6 +7,7 @@ import {
   drawSketchMoon,
   drawSketchStar,
   fillWatercolor,
+  getMoonArcPos,
   seededRandom,
   traceOrganicBlob,
 } from '../art/watercolor.js';
@@ -180,8 +181,7 @@ export class OrchardGardenScene extends BaseScene {
     if (nightAlpha > 0.05) {
       ctx.save();
       ctx.globalAlpha = nightAlpha;
-      const mx = w * 0.64;
-      const my = h * 0.25;
+      const { x: mx, y: my } = getMoonArcPos(hour, w, h);
       const mg = ctx.createRadialGradient(mx, my, 12, mx, my, 92);
       mg.addColorStop(0, 'rgba(255, 244, 178, 0.78)');
       mg.addColorStop(0.5, 'rgba(248, 228, 130, 0.28)');

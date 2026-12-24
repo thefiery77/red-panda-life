@@ -38,6 +38,7 @@ export class Hud {
           <div class="status-text">
             <div class="season-title" id="hud-season-label">${current.label}</div>
             <div class="activity-label" id="hud-activity-label">Si stanno coccolando…</div>
+            <div class="event-banner hidden" id="hud-event-banner"></div>
           </div>
           <span class="clock-badge" id="hud-clock">${snap.formatted}</span>
         </div>
@@ -102,6 +103,14 @@ export class Hud {
             <button class="sketch-pill ${snap.mode === 'manual' ? 'active' : ''}" data-time-mode="manual">Manuale</button>
             <input type="time" id="time-custom" class="sketch-time-input" value="${snap.formatted}" title="Inserisci un orario personalizzato" />
           </div>
+          <div class="date-row">
+            <input type="number" id="date-day" class="sketch-date-day" min="1" max="31" value="${snap.day}" title="Giorno" />
+            <select id="date-month" class="sketch-date-month" title="Mese">
+              ${['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre']
+                .map((mName, idx) => `<option value="${idx + 1}" ${idx + 1 === snap.month ? 'selected' : ''}>${mName}</option>`)
+                .join('')}
+            </select>
+          </div>
           <input type="range" id="time-slider" min="0" max="24" step="0.1" value="${snap.hour.toFixed(1)}" />
         </div>
 
@@ -152,6 +161,20 @@ export class Hud {
     const audioBtn = this.root.querySelector('#btn-audio');
     const timeSlider = this.root.querySelector('#time-slider');
     const timeCustom = this.root.querySelector('#time-custom');
+    const dateDay = this.root.querySelector('#date-day');
+    const dateMonth = this.root.querySelector('#date-month');
+
+    const applyCustomDate = () => {
+      if (!dateDay || !dateMonth) return;
+      const d = Math.max(1, Math.min(31, parseInt(dateDay.value, 10) || 1));
+      const m = Math.max(1, Math.min(12, parseInt(dateMonth.value, 10) || 1));
+      dateDay.value = String(d);
+      this.seasonSystem.manualOverride = false;
+      this.timeSystem.setDate(m, d);
+      this.audio.playClickSoft();
+    };
+    if (dateDay) dateDay.addEventListener('change', applyCustomDate);
+    if (dateMonth) dateMonth.addEventListener('change', applyCustomDate);
 
     menuBtn.addEventListener('click', () => {
       this._panelOpen = !this._panelOpen;
@@ -329,6 +352,16 @@ export class Hud {
     const timeCustom = this.root.querySelector('#time-custom');
     if (timeCustom && timeSnap.mode !== 'manual' && document.activeElement !== timeCustom) {
       timeCustom.value = timeSnap.formatted;
+    }
+    const bannerEl = this.root.querySelector('#hud-event-banner');
+    if (bannerEl && this.calendarEvents) {
+      const banner = this.calendarEvents.getPrimaryBanner();
+      if (banner) {
+        bannerEl.textContent = banner;
+        bannerEl.classList.remove('hidden');
+      } else {
+        bannerEl.classList.add('hidden');
+      }
     }
   }
 }

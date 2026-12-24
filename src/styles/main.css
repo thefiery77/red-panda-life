@@ -300,6 +300,40 @@ body,
   cursor: pointer;
 }
 
+.date-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sketch-date-day,
+.sketch-date-month {
+  pointer-events: auto;
+  border: 1.8px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.sketch-date-day {
+  width: 58px;
+}
+
+.sketch-date-month {
+  flex: 1;
+  cursor: pointer;
+}
+
+.event-banner {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b5452d;
+}
+
 .sketch-pill {
   pointer-events: auto;
   border: 1.8px solid var(--ink);

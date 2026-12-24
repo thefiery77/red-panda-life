@@ -74,7 +74,7 @@ function paintStripedTail(ctx, points, widthBase, widthTip, colors, seed = 10) {
 }
 
 function paintPandaHead(ctx, cx, cy, r, colors, expr = 'happy', opts = {}) {
-  const { facingRight = true, showScarf = false, scarfColor = PALETTE.xmasRed, holly = false } = opts;
+  const { facingRight = true, showScarf = false, scarfColor = PALETTE.xmasRed, holly = false, partyHat = false } = opts;
   const dir = facingRight ? 1 : -1;
   ctx.save();
   ctx.translate(cx, cy);
@@ -242,6 +242,39 @@ function paintPandaHead(ctx, cx, cy, r, colors, expr = 'happy', opts = {}) {
     ctx.restore();
   }
 
+  // Optional cute conical birthday party hat with pom-pom!
+  if (partyHat) {
+    ctx.save();
+    ctx.translate(0, -r * 0.68);
+    ctx.rotate(dir * 0.14);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.44, r * 0.1);
+    ctx.lineTo(0, -r * 0.92);
+    ctx.lineTo(r * 0.44, r * 0.1);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE.flowerPink;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    // Cute golden stripe across hat
+    ctx.strokeStyle = PALETTE.starYellow;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.24, -r * 0.28);
+    ctx.lineTo(r * 0.24, -r * 0.28);
+    ctx.stroke();
+    // Fluffy yellow pom-pom on top
+    ctx.fillStyle = PALETTE.starYellow;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.94, r * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Optional tiny cozy scarf hint
   if (showScarf) {
     ctx.save();
@@ -267,7 +300,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  const { scarfColor = PALETTE.xmasRed, holly = false, showScarf = false } = opts;
+  const { scarfColor = PALETTE.xmasRed, holly = false, showScarf = false, partyHat = false } = opts;
 
   if (pose === 'armsUp') {
     // Inspired directly by Drawing 24 (right panda standing upright raising both dark brown arms!)
@@ -314,7 +347,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
     ctx.stroke();
 
     // Head peeking happily between raised arms!
-    paintPandaHead(ctx, 224, 178, 56, colors, 'laugh', { facingRight: false, holly });
+    paintPandaHead(ctx, 224, 178, 56, colors, 'laugh', { facingRight: false, holly, partyHat });
 
     // Raised left arm
     ctx.fillStyle = colors.brown;
@@ -406,7 +439,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
     ctx.stroke();
 
     // Cute laughing head resting forward
-    paintPandaHead(ctx, 318, 316, 56, colors, 'laugh', { facingRight: true, holly, showScarf, scarfColor });
+    paintPandaHead(ctx, 318, 316, 56, colors, 'laugh', { facingRight: true, holly, showScarf, scarfColor, partyHat });
   } else if (pose === 'sitBack') {
     // Inspired directly by Drawing 23 (peaceful rear silhouette gazing at the moon & star!)
     paintStripedTail(
@@ -499,7 +532,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
       93
     );
 
-    paintPandaHead(ctx, 304, 314, 52, colors, 'sleep', { facingRight: true, holly });
+    paintPandaHead(ctx, 304, 314, 52, colors, 'sleep', { facingRight: true, holly, partyHat });
   } else if (pose === 'cuddle' || pose === 'kiss' || pose === 'watchTV' || pose === 'eat' || pose === 'eatPizza' || pose === 'eatBurger' || pose === 'eatSushi' || pose === 'cooking' || pose === 'reading' || pose === 'gaming' || pose === 'drawing' || pose === 'music' || pose === 'tea') {
     // Cozy seated side-facing pose
     paintStripedTail(
@@ -765,7 +798,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
           : 'happy';
     const headX = pose === 'kiss' ? 286 : 268;
     const headY = pose === 'kiss' ? 228 : 222;
-    paintPandaHead(ctx, headX, headY, 58, colors, expr, { facingRight: true, holly, showScarf, scarfColor });
+    paintPandaHead(ctx, headX, headY, 58, colors, expr, { facingRight: true, holly, showScarf, scarfColor, partyHat });
 
     // Cute retro headphones over ears when listening to music!
     if (pose === 'music') {
@@ -862,7 +895,7 @@ function drawPoseCanvas(pose, colors, opts = {}) {
     ctx.fill();
 
     // Head
-    paintPandaHead(ctx, 336, 236, 58, colors, 'open', { facingRight: true, holly, showScarf, scarfColor });
+    paintPandaHead(ctx, 336, 236, 58, colors, 'open', { facingRight: true, holly, showScarf, scarfColor, partyHat });
   }
 
   return canvas;
@@ -880,6 +913,7 @@ export class RedPanda {
     this.scarfColor = config.scarfColor || PALETTE.xmasRed;
     this.holly = Boolean(config.holly);
     this.showScarf = Boolean(config.showScarf);
+    this.partyHat = Boolean(config.partyHat);
     this.scale = config.scale || 1.0;
 
     this.group = new THREE.Group();
@@ -930,12 +964,13 @@ export class RedPanda {
   }
 
   _getPoseTexture(pose) {
-    const key = `${pose}_${this.showScarf ? 1 : 0}_${this.holly ? 1 : 0}`;
+    const key = `${pose}_${this.showScarf ? 1 : 0}_${this.holly ? 1 : 0}_${this.partyHat ? 1 : 0}`;
     if (!this._poseTextures.has(key)) {
       const canvas = drawPoseCanvas(pose, this.colors, {
         scarfColor: this.scarfColor,
         holly: this.holly,
         showScarf: this.showScarf,
+        partyHat: this.partyHat,
       });
       this._poseTextures.set(key, makeCanvasTexture(canvas));
     }
@@ -945,6 +980,7 @@ export class RedPanda {
   setAccessory(opts = {}) {
     if (opts.showScarf !== undefined) this.showScarf = opts.showScarf;
     if (opts.holly !== undefined) this.holly = opts.holly;
+    if (opts.partyHat !== undefined) this.partyHat = opts.partyHat;
     this.spriteMesh.material.map = this._getPoseTexture(this.currentPose);
     this.spriteMesh.material.needsUpdate = true;
   }

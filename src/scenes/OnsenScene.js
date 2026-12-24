@@ -5,6 +5,7 @@ import {
   drawSketchMoon,
   drawSketchStar,
   fillWatercolor,
+  getMoonArcPos,
   traceOrganicBlob,
 } from '../art/watercolor.js';
 import { createCanvasPlane, updateCanvasPlane } from '../art/textureFactory.js';
@@ -227,7 +228,8 @@ export class OnsenScene extends BaseScene {
     if (nightAlpha > 0.05) {
       ctx.save();
       ctx.globalAlpha = nightAlpha;
-      drawSketchMoon(ctx, w * 0.68, h * 0.25, 36, { angle: -0.45 });
+      const { x: mx, y: my } = getMoonArcPos(timeSnap.hour, w, h, 0.48, 0.26);
+      drawSketchMoon(ctx, mx, my, 36, { angle: -0.45 });
       const tw = 0.88 + Math.sin(elapsed * 2.2) * 0.12;
       drawSketchStar(ctx, w * 0.32, h * 0.3, 20 * tw, { seed: 23 });
       drawSketchStar(ctx, w * 0.52, h * 0.18, 9, { seed: 11, lineWidth: 1.5 });

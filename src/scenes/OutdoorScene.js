@@ -6,6 +6,7 @@ import {
   drawSketchMoon,
   drawSketchStar,
   fillWatercolor,
+  getMoonArcPos,
   seededRandom,
   traceOrganicBlob,
 } from '../art/watercolor.js';
@@ -181,8 +182,7 @@ export class OutdoorScene extends BaseScene {
     if (nightAlpha > 0.05) {
       ctx.save();
       ctx.globalAlpha = nightAlpha;
-      const mx = w * 0.68;
-      const my = h * 0.28;
+      const { x: mx, y: my } = getMoonArcPos(hour, w, h);
       // Soft luminous watercolor halo behind the moon
       const mg = ctx.createRadialGradient(mx, my, 12, mx, my, 98);
       mg.addColorStop(0, 'rgba(255, 244, 178, 0.78)');

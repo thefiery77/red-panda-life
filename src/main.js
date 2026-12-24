@@ -25,12 +25,13 @@ import { BedroomScene } from './scenes/BedroomScene.js';
 import { KitchenScene } from './scenes/KitchenScene.js';
 import { OnsenScene } from './scenes/OnsenScene.js';
 import { VerandaScene } from './scenes/VerandaScene.js';
-import { CapuaRiverScene } from './scenes/CapuaRiverScene.js';
+import { CityRiverScene } from './scenes/CityRiverScene.js';
 import { RestaurantScene } from './scenes/RestaurantScene.js';
 import { CarRideScene } from './scenes/CarRideScene.js';
+import { AnniversaryScene } from './scenes/AnniversaryScene.js';
 import { Hud } from './ui/Hud.js';
 
-const HOME_SCENES = new Set(['christmas-house', 'kitchen', 'orchard-garden', 'onsen', 'veranda', 'bedroom', 'outdoor']);
+const HOME_SCENES = new Set(['christmas-house', 'kitchen', 'orchard-garden', 'onsen', 'veranda', 'bedroom', 'outdoor', 'anniversary']);
 const TOWN_SCENES = new Set(['city', 'pizzeria', 'burgeria', 'sushi']);
 const SCENE_LABELS = {
   'christmas-house': 'Casa di Natale',
@@ -44,6 +45,7 @@ const SCENE_LABELS = {
   pizzeria: 'Pizzeria',
   burgeria: 'Hamburgeria',
   sushi: 'Sushi',
+  anniversary: 'Anniversario 💕',
 };
 
 function needsCarTrip(fromId, toId) {
@@ -91,11 +93,12 @@ function bootstrap() {
   registry.registerScene('kitchen', (ctx) => new KitchenScene(ctx));
   registry.registerScene('onsen', (ctx) => new OnsenScene(ctx));
   registry.registerScene('veranda', (ctx) => new VerandaScene(ctx));
-  registry.registerScene('city', (ctx) => new CapuaRiverScene(ctx));
+  registry.registerScene('city', (ctx) => new CityRiverScene(ctx));
   registry.registerScene('pizzeria', (ctx) => new RestaurantScene(ctx, 'pizzeria'));
   registry.registerScene('burgeria', (ctx) => new RestaurantScene(ctx, 'burgeria'));
   registry.registerScene('sushi', (ctx) => new RestaurantScene(ctx, 'sushi'));
   registry.registerScene('car-ride', (ctx) => new CarRideScene(ctx));
+  registry.registerScene('anniversary', (ctx) => new AnniversaryScene(ctx));
 
   const seasonSystem = new SeasonSystem(bus, registry, timeSystem);
   const weatherSystem = new WeatherSystem(bus, timeSystem, seasonSystem);
@@ -104,6 +107,137 @@ function bootstrap() {
   // Dynamic Weather & Calendar Overlay Layer (rain streaks, morning fog, New Year fireworks)
   const weatherOverlay = createCanvasPlane(1024, 512, 18.0, 10.2, () => {}, { z: 16 });
   engine.scene.add(weatherOverlay);
+
+  // Festive all-day watercolor Birthday Cake shown on Stella's (15 Sep) & Luna's (24 Oct) birthdays!
+  const birthdayCakeMesh = createCanvasPlane(280, 260, 2.0, 1.85, () => {}, { z: 4.5 });
+  birthdayCakeMesh.position.set(0.0, -2.55, 4.5);
+  birthdayCakeMesh.visible = false;
+  engine.scene.add(birthdayCakeMesh);
+
+  // Festive all-day Halloween glowing pumpkins shown on Oct 31 across ALL scenes!
+  const halloweenPumpkinsMesh = createCanvasPlane(1280, 240, 14.0, 2.6, () => {}, { z: 4.4 });
+  halloweenPumpkinsMesh.position.set(0.0, -2.45, 4.4);
+  halloweenPumpkinsMesh.visible = false;
+  engine.scene.add(halloweenPumpkinsMesh);
+
+  function paintHalloweenPumpkins(ctx, w, h, elapsed) {
+    const drawPumpkin = (cx, cy, s, idx) => {
+      const flick = 0.72 + Math.sin(elapsed * 8.5 + idx * 2.1) * 0.22;
+      // Soft warm candlelight halo
+      const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 82 * s);
+      g.addColorStop(0, `rgba(255, 198, 92, ${0.42 * flick})`);
+      g.addColorStop(1, 'rgba(255, 152, 52, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 82 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stem
+      ctx.fillStyle = PALETTE.grassDark;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(cx - 7 * s, cy - 52 * s, 14 * s, 18 * s, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ribbed watercolor pumpkin body
+      ctx.fillStyle = '#e27428';
+      ctx.beginPath();
+      ctx.ellipse(cx - 18 * s, cy, 24 * s, 34 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 18 * s, cy, 24 * s, 34 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ec8838';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 24 * s, 36 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cute glowing carved eyes & happy smile
+      ctx.fillStyle = `rgba(255, 232, 130, ${0.85 + flick * 0.15})`;
+      ctx.beginPath();
+      ctx.moveTo(cx - 18 * s, cy - 8 * s);
+      ctx.lineTo(cx - 10 * s, cy - 20 * s);
+      ctx.lineTo(cx - 2 * s, cy - 8 * s);
+      ctx.closePath();
+      ctx.moveTo(cx + 2 * s, cy - 8 * s);
+      ctx.lineTo(cx + 10 * s, cy - 20 * s);
+      ctx.lineTo(cx + 18 * s, cy - 8 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4 * s, 14 * s, 0.15, Math.PI - 0.15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+
+    drawPumpkin(185, h * 0.62, 1.0, 0);
+    drawPumpkin(255, h * 0.69, 0.72, 1);
+    drawPumpkin(w - 185, h * 0.62, 1.0, 2);
+    drawPumpkin(w - 255, h * 0.69, 0.72, 3);
+  }
+
+  function paintBirthdayCake(ctx, w, h, elapsed) {
+    const cx = w / 2;
+    const baseY = h * 0.78;
+    // Cream ceramic cake stand
+    ctx.fillStyle = PALETTE.paperLight;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 12, 82, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft pink-and-cream two-tier birthday cake
+    ctx.fillStyle = '#f5d2c8';
+    ctx.beginPath();
+    ctx.roundRect(cx - 58, baseY - 52, 116, 62, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f9efe0';
+    ctx.beginPath();
+    ctx.roundRect(cx - 60, baseY - 56, 120, 22, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top smaller tier
+    ctx.fillStyle = '#fbe3a4';
+    ctx.beginPath();
+    ctx.roundRect(cx - 38, baseY - 94, 76, 42, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute strawberries
+    [-26, 0, 26].forEach((ox) => {
+      ctx.fillStyle = '#d95742';
+      ctx.beginPath();
+      ctx.arc(cx + ox, baseY - 96, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Three lit flickering birthday candles!
+    [-20, 0, 20].forEach((ox, idx) => {
+      ctx.fillStyle = idx === 1 ? '#8ab4d1' : '#e69ea4';
+      ctx.fillRect(cx + ox - 4, baseY - 134, 8, 36);
+      ctx.strokeRect(cx + ox - 4, baseY - 134, 8, 36);
+      const flick = Math.sin(elapsed * 10 + idx * 1.7) * 3;
+      ctx.fillStyle = '#ffe278';
+      ctx.beginPath();
+      ctx.ellipse(cx + ox + flick * 0.4, baseY - 146, 6, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.fireOrange;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+    });
+  }
 
   // Our two adorable red pandas: Stella (♀) & Luna (♂)!
   const stella = new RedPanda({
@@ -174,6 +308,10 @@ function bootstrap() {
   function resolveDesiredSceneId(season) {
     if (roomOverride !== 'auto') return roomOverride;
     const h = timeSystem.hour;
+    // Special all-day romantic garden arch scene on April 25 — Anniversary of Stella & Luna!
+    if (timeSystem.month === 4 && timeSystem.day === 25 && !timeSystem.isBedtime()) {
+      return 'anniversary';
+    }
     // Night: sleep peacefully together in the Bedroom
     if (timeSystem.isBedtime()) return 'bedroom';
     // When it rains, Stella & Luna automatically stay indoors warm & cozy!
@@ -242,8 +380,9 @@ function bootstrap() {
 
     pandas.forEach((p) => { p.group.visible = true; });
     const inBed = sceneId === 'bedroom';
-    stella.setAccessory({ showScarf: inBed ? false : season.showScarf, holly: false });
-    luna.setAccessory({ showScarf: inBed ? false : season.showScarf, holly: inBed ? false : season.holly });
+    const isBday = calendarEvents.isBirthday();
+    stella.setAccessory({ showScarf: inBed ? false : season.showScarf, holly: false, partyHat: isBday });
+    luna.setAccessory({ showScarf: inBed ? false : season.showScarf, holly: inBed ? false : season.holly, partyHat: isBday });
 
     interactions.setScene(activeScene);
     brain.attachScene(activeScene, season);
@@ -282,8 +421,9 @@ function bootstrap() {
     const desiredId = resolveDesiredSceneId(season);
     if (!force && (activeSceneId === desiredId || carTrip?.targetId === desiredId)) {
       if (activeSceneId !== 'car-ride') {
-        stella.setAccessory({ showScarf: desiredId === 'bedroom' ? false : season.showScarf, holly: false });
-        luna.setAccessory({ showScarf: desiredId === 'bedroom' ? false : season.showScarf, holly: desiredId === 'bedroom' ? false : season.holly });
+        const isBday = calendarEvents.isBirthday();
+        stella.setAccessory({ showScarf: desiredId === 'bedroom' ? false : season.showScarf, holly: false, partyHat: isBday });
+        luna.setAccessory({ showScarf: desiredId === 'bedroom' ? false : season.showScarf, holly: desiredId === 'bedroom' ? false : season.holly, partyHat: isBday });
       }
       return;
     }
@@ -295,7 +435,7 @@ function bootstrap() {
         sceneInstances.set('car-ride', registry.createScene('car-ride', sceneCtx));
       }
       sceneInstances.get('car-ride').setDestinationLabel(SCENE_LABELS[desiredId] || desiredId);
-      episodic.remember('carRide', `In Captur blu verso ${SCENE_LABELS[desiredId] || desiredId} 🚗`);
+      episodic.remember('carRide', `In macchina verso ${SCENE_LABELS[desiredId] || desiredId} 🚗`);
       audio.playClickSoft();
       transitionToScene('car-ride', season);
       return;
@@ -388,16 +528,48 @@ function bootstrap() {
 
   bus.on('event:monthlyGift', ({ label }) => {
     memory.addBond(5);
+    episodic.remember('mesiversario', 'Buon mesiversario del 25 🎁💕');
+    brain.startActivity('kiss', false);
+    audio.playKiss();
     audio.playSparkle();
-    effects.spawnEmote('sparkle', 0, -0.5, { count: 6, scale: 0.46 });
+    effects.spawnEmote('heart', (stella.x + luna.x) / 2, stella.y + 1.05, { count: 6, scale: 0.46 });
+    effects.spawnEmote('sparkle', (stella.x + luna.x) / 2, stella.y + 1.25, { count: 6, scale: 0.46 });
     bus.emit('toast', label);
   });
 
   bus.on('event:specialDay', (ev) => {
     setTimeout(() => {
       bus.emit('toast', `Oggi: ${ev.label}`);
-      effects.spawnEmote('sparkle', 0, 0.2, { count: 5, scale: 0.48 });
-    }, 1400);
+      episodic.remember('specialDay', ev.label);
+      const mx = (stella.x + luna.x) / 2;
+      const my = Math.max(stella.y, luna.y) + 1.1;
+      if (ev.id === 'anniversary' || ev.id === 'christmas') {
+        brain.startActivity('kiss', false);
+        memory.addBond(10);
+        audio.playKiss();
+        audio.playBell();
+        effects.spawnEmote('heart', mx, my, { count: 8, scale: 0.5, vy: 1.0, life: 2.4 });
+        effects.spawnEmote('star', mx, my + 0.2, { count: 7, scale: 0.48, vy: 1.1, life: 2.4 });
+        effects.spawnEmote(ev.id === 'christmas' ? 'sparkle' : 'moon', mx, my + 0.25, { count: 6, scale: 0.48, vy: 0.9, life: 2.5 });
+      } else if (ev.id === 'stella-birthday' || ev.id === 'luna-birthday') {
+        brain.startActivity('playStretchWave', false);
+        memory.addBond(6);
+        audio.playBell();
+        effects.spawnEmote('star', mx, my, { count: 7, scale: 0.48, vy: 1.0, life: 2.4 });
+        effects.spawnEmote('heart', mx, my + 0.15, { count: 6, scale: 0.46, vy: 0.9, life: 2.3 });
+      } else if (ev.id === 'halloween') {
+        brain.startActivity('danceTogether', false);
+        memory.addBond(8);
+        audio.playBell();
+        effects.spawnEmote('sparkle', mx, my, { count: 7, scale: 0.48, vy: 1.0, life: 2.4 });
+        effects.spawnEmote('star', mx, my + 0.18, { count: 6, scale: 0.46, vy: 1.1, life: 2.4 });
+        effects.spawnEmote('moon', mx, my + 0.24, { count: 5, scale: 0.48, vy: 0.9, life: 2.5 });
+        bus.emit('toast', 'Dolcetto o scherzetto! Buon Halloween 🎃✨');
+      } else {
+        audio.playSparkle();
+        effects.spawnEmote('sparkle', mx, my, { count: 6, scale: 0.48 });
+      }
+    }, 600);
   });
 
   bus.on('season:changed', (s) => applySceneForSeason(s, true));
@@ -419,6 +591,23 @@ function bootstrap() {
     weatherSystem.update(dt);
     calendarEvents.update();
     const snap = timeSystem.getSnapshot();
+
+    // Keep birthday party hats & cake visible ALL DAY LONG on Stella's (15 Sep) & Luna's (24 Oct) birthdays!
+    const isBdayToday = calendarEvents.isBirthday();
+    if (stella.partyHat !== isBdayToday) stella.setAccessory({ partyHat: isBdayToday });
+    if (luna.partyHat !== isBdayToday) luna.setAccessory({ partyHat: isBdayToday });
+    const showCake = isBdayToday && activeSceneId !== 'car-ride' && activeSceneId !== 'bedroom';
+    birthdayCakeMesh.visible = showCake;
+    if (showCake) {
+      updateCanvasPlane(birthdayCakeMesh, (ctx, w, h) => paintBirthdayCake(ctx, w, h, elapsed));
+    }
+
+    // Show glowing hand-drawn Halloween pumpkins across ALL scenes on Oct 31!
+    const showPumpkins = calendarEvents.hasPumpkins() && activeSceneId !== 'car-ride';
+    halloweenPumpkinsMesh.visible = showPumpkins;
+    if (showPumpkins) {
+      updateCanvasPlane(halloweenPumpkinsMesh, (ctx, w, h) => paintHalloweenPumpkins(ctx, w, h, elapsed));
+    }
 
     // Advance active car ride transition and arrive at destination!
     if (carTrip) {
@@ -486,6 +675,25 @@ function bootstrap() {
     if (!carTrip) {
       brain.update(dt);
       pandas.forEach((p) => p.update(dt, elapsed));
+
+      // Hard non-overlap guarantee: Stella & Luna can NEVER merge or get stuck inside each other!
+      if (activeSceneId !== 'car-ride' && activeScene) {
+        const minSep = 0.96;
+        const dy = Math.abs(luna.y - stella.y);
+        if (dy < 0.72) {
+          const dx = luna.x - stella.x;
+          const absDx = Math.abs(dx);
+          if (absDx < minSep) {
+            const dir = dx >= 0 ? 1 : -1;
+            const overlap = (minSep - absDx) * 0.5;
+            const b = activeScene.bounds || { minX: -4.6, maxX: 4.6 };
+            stella.x = Math.max(b.minX, Math.min(b.maxX, stella.x - dir * overlap));
+            luna.x = Math.max(b.minX, Math.min(b.maxX, luna.x + dir * overlap));
+            stella.group.position.x = stella.x;
+            luna.group.position.x = luna.x;
+          }
+        }
+      }
     }
     effects.update(dt, elapsed);
     hud.update(snap);

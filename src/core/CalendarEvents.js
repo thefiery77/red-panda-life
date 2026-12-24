@@ -37,8 +37,11 @@ export class CalendarEvents {
     if (m === 4 && d === 25) {
       events.push({ id: 'anniversary', label: 'Anniversario di Stella & Luna 💕', celebrate: true });
     }
-    if (d === 25) {
-      events.push({ id: 'monthly-gift', label: 'Sorpresa del 25! 🎁', gift: true });
+    if (m === 12 && d === 25) {
+      events.push({ id: 'christmas', label: 'Buon Natale & Mesiversario! 🎄🎁💕', celebrate: true });
+    }
+    if (d === 25 && m !== 4 && m !== 12) {
+      events.push({ id: 'monthly-gift', label: 'Mesiversario · Sorpresa del 25! 🎁', gift: true });
     }
     return events;
   }
@@ -54,6 +57,10 @@ export class CalendarEvents {
 
   hasPumpkins() {
     return this.getActiveEvents().some((e) => e.pumpkins);
+  }
+
+  isBirthday() {
+    return this.getActiveEvents().some((e) => e.id === 'stella-birthday' || e.id === 'luna-birthday');
   }
 
   update() {
@@ -74,10 +81,10 @@ export class CalendarEvents {
       this.bus.emit('event:1111:end', { hh, mm });
     }
 
-    // 25th of every month surprise gift!
-    if (d === 25 && this._lastMonthlyGiftKey !== dayKey) {
+    // 25th of every month surprise gift / mesiversario (Dec 25 & Apr 25 have their own special celebrations)!
+    if (d === 25 && m !== 4 && m !== 12 && this._lastMonthlyGiftKey !== dayKey) {
       this._lastMonthlyGiftKey = dayKey;
-      this.bus.emit('event:monthlyGift', { label: 'È il 25! Stella & Luna si scambiano una sorpresa 🎁' });
+      this.bus.emit('event:monthlyGift', { label: 'È il 25! Buon mesiversario a Stella & Luna 🎁💕' });
     }
 
     // Special calendar day greeting (birthdays / anniversary / Halloween / New Year)

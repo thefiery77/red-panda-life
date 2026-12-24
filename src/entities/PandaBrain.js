@@ -82,6 +82,8 @@ export class PandaBrain {
 
     if (scene.id === 'bedroom') {
       this.startActivity('nap', true);
+    } else if (scene.id === 'anniversary') {
+      this.startActivity('kiss', true);
     } else if (scene.id === 'city') {
       this.startActivity(scene._showTimer > 0 ? 'watchFireworks' : 'cityWalk', true);
     } else if (scene.id === 'pizzeria') {

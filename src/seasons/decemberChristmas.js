@@ -1,0 +1,27 @@
+export const decemberChristmasSeason = {
+  id: 'december-christmas',
+  label: 'Dicembre · Natale',
+  icon: '🎄',
+  months: [12],
+  priority: true,
+  sceneId: 'christmas-house',
+  groundColor: '#efe1c8',
+  groundLight: '#faf0de',
+  skyDay: '#cedce8',
+  skyDusk: '#d5a8a3',
+  skyNight: '#7c8ca8',
+  flowerColors: ['#c94a3d', '#e7bd5c', '#5e845c'],
+  ambientParticle: 'snow',
+  ambientCount: 0, // Snow falls gently inside the arched window!
+  showScarf: true,
+  holly: true,
+  activityWeights: {
+    cuddle: 2.0,
+    kiss: 1.8,
+    watchMovie: 2.0,
+    fireplaceWarm: 1.4,
+    playStretchWave: 1.2,
+    nap: 1.2,
+    snack: 1.0,
+  },
+};
